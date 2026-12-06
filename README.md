@@ -81,6 +81,7 @@ python -m http.server 8000
 │   ├── preview-map.png
 │   ├── preview-quiz.png
 │   └── preview-result.png
+├── LICENSE                 # MIT 许可证
 └── README.md
 ```
 
@@ -165,4 +166,4 @@ do { a = rnd(2, 9); b = rnd(2, 9); } while (a + b <= 11 || a + b > 20);
 
 ## 许可证
 
-本项目采用 MIT License 开源，可自由用于学习、教学和二次开发。发布到 GitHub 时建议同时添加一份标准的 `LICENSE` 文件，以便仓库正确显示许可证信息。
+本项目采用 MIT License 开源，可自由用于学习、教学和二次开发。完整条款见 [LICENSE](LICENSE)。
