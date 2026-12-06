@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#FFF7ED">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>数学闯关小勇士 · 一年级加减乘除</title>
+<style>
+  :root{
+    --ink:#3a3355;
+    --ink2:#6b6488;
+    --muted:#9c95b8;
+    --line:#ece7f6;
+    --accent:#ff9f43;
+    --ok:#2fbf8f;
+    --bad:#ff6b6b;
+    --shadow:0 5px 0 rgba(58,51,85,.07);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:#eae2d5;
+    overflow:hidden;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .app{
+    position:relative;
+    max-width:720px;
+    height:100vh;
+    height:100dvh;
+    margin:0 auto;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 10% 6%, #ffe8c6 0, rgba(255,232,198,0) 44%),
+      radial-gradient(circle at 92% 94%, #d6ebff 0, rgba(214,235,255,0) 46%),
+      linear-gradient(160deg,#fffaf2 0%,#f7f3ff 58%,#ebf7ff 100%);
+    box-shadow:0 0 60px rgba(58,51,85,.12);
+  }
+
+  /* ---------- screens ---------- */
+  .screen{
+    position:absolute;inset:0;
+    display:none;
+    flex-direction:column;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:18px 18px 30px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .screen.show{display:flex;animation:screenIn .3s ease both}
+  @keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- shared bits ---------- */
+  .btn{
+    border:none;border-radius:999px;
+    font-family:inherit;font-weight:800;font-size:17px;
+    padding:15px 22px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .1s ease, box-shadow .1s ease;
+    color:#fff;
+  }
+  .btn.primary{
+    background:linear-gradient(180deg,#ffb45c,#ff8a3d);
+    box-shadow:0 6px 0 #d96a22, 0 10px 22px rgba(255,138,61,.28);
+  }
+  .btn.primary:active{transform:translateY(4px);box-shadow:0 2px 0 #d96a22}
+  .btn.soft{
+    background:#fff;color:var(--ink);
+    border:3px solid #efeaf9;
+    box-shadow:0 5px 0 #e6dff5;
+  }
+  .btn.soft:active{transform:translateY(3px);box-shadow:0 2px 0 #e6dff5}
+  .btn.wide{width:100%}
+  .btn.big{font-size:19px;padding:18px 26px}
+  .icon-btn{
+    width:44px;height:44px;flex:0 0 44px;border-radius:50%;
+    border:3px solid #fff;background:#fff;color:var(--ink);
+    font-size:20px;font-weight:800;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:var(--shadow);cursor:pointer;
+    transition:transform .1s;
+  }
+  .icon-btn:active{transform:scale(.94)}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    background:#fff;border-radius:999px;padding:8px 14px;
+    font-weight:800;font-size:15px;color:var(--ink);
+    box-shadow:var(--shadow);
+    white-space:nowrap;
+  }
+  .link-btn{
+    background:none;border:none;font-family:inherit;
+    color:var(--muted);font-size:13px;font-weight:600;
+    text-decoration:underline;text-underline-offset:3px;
+    cursor:pointer;padding:10px;
+  }
+  .sound-toggle{
+    position:absolute;top:16px;right:16px;z-index:40;
+    width:42px;height:42px;border-radius:50%;
+    border:3px solid #fff;background:#fff;
+    box-shadow:var(--shadow);
+    font-size:17px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .1s;
+  }
+  .sound-toggle:active{transform:scale(.93)}
+
+  /* ---------- home ---------- */
+  #scHome{justify-content:space-between;padding-top:22px}
+  .home-top{display:flex;align-items:center;justify-content:space-between;padding-right:52px;min-height:44px}
+  .logo-sm{font-size:13px;font-weight:800;letter-spacing:3px;color:#b9a98f}
+  .home-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:4px}
+  .mascot-wrap{width:clamp(132px,36vw,176px);animation:bob 3s ease-in-out infinite}
+  .mascot-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 14px rgba(58,51,85,.10))}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-9px) rotate(1.2deg)}}
+  .hero-title{
+    margin:6px 0 0;font-size:clamp(34px,9vw,50px);line-height:1.08;
+    font-weight:900;letter-spacing:1px;
+    color:var(--ink);
+    text-shadow:0 3px 0 #fff,0 7px 0 rgba(58,51,85,.07);
+  }
+  .hero-title em{font-style:normal;color:#ff8a3d}
+  .hero-sub{margin:10px 0 0;font-size:14px;color:var(--ink2);font-weight:600;letter-spacing:.5px}
+  .home-actions{display:flex;flex-direction:column;gap:12px;margin-top:26px}
+  .home-progress{
+    background:rgba(255,255,255,.72);
+    border:3px solid #fff;border-radius:24px;
+    padding:16px 18px;margin-top:18px;
+    box-shadow:var(--shadow);
+  }
+  .hp-row{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--ink2);font-weight:700}
+  .hp-row strong{font-size:15px;color:var(--ink)}
+  .hp-bar{height:12px;border-radius:999px;background:#eee8f8;margin:10px 0 8px;overflow:hidden}
+  .hp-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#ffc46b,#ff8a3d);transition:width .6s cubic-bezier(.2,.8,.3,1)}
+  .hp-note{font-size:12px;color:var(--muted);font-weight:600}
+  .footer-note{text-align:center;font-size:11px;color:#b8b1cb;margin-top:16px;line-height:1.7}
+  .deco{position:absolute;font-weight:900;color:#ffb877;opacity:.22;pointer-events:none;animation:float 6s ease-in-out infinite}
+  .d1{top:16%;left:5%;font-size:44px}
+  .d2{top:34%;right:6%;font-size:34px;color:#8fbcff;animation-delay:1.2s}
+  .d3{bottom:18%;left:8%;font-size:30px;color:#b79bf5;animation-delay:2.1s}
+  .d4{bottom:32%;right:9%;font-size:26px;color:#7fd8c0;animation-delay:.6s}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(6deg)}}
+
+  /* ---------- map ---------- */
+  .bar{display:flex;align-items:center;gap:12px;padding-right:52px;min-height:44px}
+  .bar-title{font-size:20px;font-weight:900;letter-spacing:.5px}
+  .bar .pill{margin-left:auto}
+  .map-intro{font-size:13px;color:var(--muted);font-weight:600;margin:14px 2px 14px}
+  .level-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(min-width:560px){.level-grid{grid-template-columns:repeat(3,1fr)}}
+  .level-card{
+    position:relative;overflow:hidden;
+    text-align:left;font-family:inherit;color:inherit;
+    background:#fff;border:3px solid #fff;border-radius:22px;
+    padding:13px 14px 12px;
+    box-shadow:var(--shadow);cursor:pointer;
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .level-card::before{
+    content:"";position:absolute;inset:0;
+    background:var(--accent,#ff9f43);opacity:.085;pointer-events:none;
+  }
+  .level-card:active{transform:translateY(2px) scale(.985)}
+  .level-card.locked{background:#f3f0f9;color:#b3acc9;box-shadow:none;cursor:not-allowed}
+  .level-card.locked::before{opacity:.04}
+  .level-card.next{animation:glow 2.2s ease-in-out infinite}
+  @keyframes glow{
+    0%,100%{box-shadow:var(--shadow),0 0 0 0 rgba(255,154,67,.45)}
+    55%{box-shadow:var(--shadow),0 0 0 9px rgba(255,154,67,0)}
+  }
+  .lv-top{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;color:var(--ink2);letter-spacing:.5px}
+  .level-card.locked .lv-top{color:#b3acc9}
+  .lv-done{width:19px;height:19px;border-radius:50%;background:#35c98a;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+  .lv-lock{font-size:12px;filter:grayscale(1);opacity:.7;width:19px;height:19px;display:flex;align-items:center;justify-content:center}
+  .lv-name{font-size:15px;font-weight:800;line-height:1.3;margin:6px 0 8px;min-height:39px;display:flex;align-items:center}
+  .lv-stars{font-size:13px;letter-spacing:2px;color:#f2b22c;height:18px}
+  .lv-stars .off{color:#ded8ec}
+  .review-banner{
+    margin-top:14px;width:100%;
+    display:flex;align-items:center;gap:12px;
+    background:linear-gradient(120deg,#eef5ff,#f7f1ff);
+    border:3px solid #fff;border-radius:22px;
+    padding:15px 16px;font-family:inherit;color:inherit;
+    box-shadow:var(--shadow);cursor:pointer;text-align:left;
+    transition:transform .1s;
+  }
+  .review-banner:active{transform:translateY(2px)}
+  .review-banner.off{opacity:.55}
+  .rb-icon{font-size:26px}
+  .rb-text{display:flex;flex-direction:column;gap:2px;flex:1}
+  .rb-text b{font-size:15px;font-weight:800}
+  .rb-text small{font-size:11px;color:var(--muted);font-weight:600}
+  .rb-go{font-size:13px;font-weight:800;color:#5b8def}
+  .map-foot{text-align:center;margin-top:10px}
+
+  /* ---------- game ---------- */
+  #scGame{padding-top:18px}
+  .game-bar{padding-right:52px}
+  .score-pill{
+    margin-left:auto;display:inline-flex;align-items:center;gap:4px;
+    background:#fff;border-radius:999px;padding:7px 13px;
+    font-weight:800;font-size:14px;box-shadow:var(--shadow);
+  }
+  .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:18px 0 4px;padding:0 8px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#e3ddf1;transition:all .25s}
+  .dot.done{background:#ffbe62}
+  .dot.now{background:#ff8a3d;transform:scale(1.45);box-shadow:0 0 0 4px rgba(255,138,61,.16)}
+  .play-area{display:flex;flex-direction:column;flex:1;justify-content:flex-start;padding:12px 0 6px}
+  .q-card{
+    position:relative;background:#fff;border:3px solid #fff;border-radius:28px;
+    padding:32px 20px 26px;margin-top:14px;
+    box-shadow:0 8px 0 rgba(58,51,85,.07);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    flex:0 0 auto;min-height:200px;max-height:44vh;text-align:center;
+  }
+  .q-tag{
+    position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+    background:#fff3e2;color:#c97a10;
+    border:2px solid #fff;border-radius:999px;
+    padding:5px 14px;font-size:12px;font-weight:800;letter-spacing:1px;
+    white-space:nowrap;
+  }
+  .q-text{
+    font-size:clamp(30px,8.6vw,42px);
+    font-weight:900;letter-spacing:1px;line-height:1.4;
+    word-break:break-word;
+  }
+  .q-text.small{font-size:clamp(19px,4.9vw,23px);line-height:1.65;font-weight:800}
+  .q-sub{margin-top:10px;font-size:13px;color:var(--ink2);font-weight:600}
+  .blank{
+    display:inline-block;min-width:1.15em;color:#ff8a3d;
+    border-bottom:5px solid #ffd08a;border-radius:2px;
+    line-height:1.1;margin:0 3px;
+  }
+  .cmp-hole{color:#c3bad8;font-size:1.05em;margin:0 2px}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+  .options.three{grid-template-columns:repeat(3,1fr)}
+  .options.three .opt{min-height:104px;font-size:clamp(30px,8vw,38px)}
+  .opt{
+    font-family:inherit;
+    background:#fff;border:3px solid #ece7f6;border-radius:24px;
+    min-height:82px;padding:10px;
+    font-size:clamp(26px,7vw,34px);font-weight:900;color:var(--ink);
+    box-shadow:0 5px 0 #ece7f6;
+    cursor:pointer;transition:transform .1s ease, background .15s, border-color .15s, box-shadow .1s;
+  }
+  .opt:active{transform:translateY(3px);box-shadow:0 2px 0 #ece7f6}
+  .opt.correct{
+    background:#e8fbf2;border-color:#35c98a;color:#169c69;
+    box-shadow:0 5px 0 #35c98a;
+  }
+  .opt.wrong{
+    background:#fff1f1;border-color:#ff8080;color:#dd4949;
+    box-shadow:0 5px 0 #ff8080;
+    animation:shake .36s;
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-6px)}
+    45%{transform:translateX(6px)}
+    70%{transform:translateX(-4px)}
+  }
+  .opt:disabled{cursor:default;opacity:1}
+
+  .game-foot{
+    margin-top:auto;padding-top:18px;text-align:center;
+    font-size:12px;font-weight:600;color:#b3acc9;letter-spacing:.3px;
+  }
+  @media(max-height:730px){.game-foot{display:none}}
+
+  /* ---------- sheet / toast / modal ---------- */
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;z-index:30;
+    background:#fff;border-radius:28px 28px 0 0;
+    padding:22px 22px calc(24px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -10px 40px rgba(58,51,85,.18);
+    transform:translateY(112%);
+    transition:transform .3s cubic-bezier(.2,.85,.3,1);
+  }
+  .sheet.show{transform:translateY(0)}
+  .sheet-head{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:900;margin-bottom:8px}
+  .sheet-head span{font-size:20px}
+  .sheet p{margin:0 0 18px;font-size:14.5px;line-height:1.7;color:var(--ink2);font-weight:600}
+  .sheet p b{color:var(--ink)}
+  .sheet .btn{width:100%}
+
+  .toast{
+    position:absolute;left:50%;bottom:32px;z-index:45;
+    transform:translate(-50%,16px);
+    background:#3a3355;color:#fff;
+    padding:12px 20px;border-radius:999px;
+    font-size:15px;font-weight:800;letter-spacing:.5px;
+    box-shadow:0 10px 24px rgba(58,51,85,.28);
+    opacity:0;pointer-events:none;transition:all .22s ease;
+    white-space:nowrap;max-width:90%;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.ok{background:#22b57f}
+  .toast.tip{background:#4a4268;font-size:13px}
+
+  .modal{
+    position:absolute;inset:0;z-index:50;
+    background:rgba(45,38,70,.45);
+    backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;
+    padding:26px;
+    opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .modal.show{opacity:1;pointer-events:auto}
+  .modal-card{
+    width:100%;max-width:360px;
+    background:#fff;border-radius:28px;
+    padding:26px 22px 22px;text-align:center;
+    box-shadow:0 20px 50px rgba(45,38,70,.28);
+    transform:translateY(12px) scale(.97);
+    transition:transform .24s cubic-bezier(.2,.9,.3,1);
+    max-height:86%;overflow-y:auto;
+  }
+  .modal.show .modal-card{transform:none}
+  .modal-badge{
+    display:inline-block;background:#ff9f43;color:#fff;
+    font-size:12px;font-weight:800;letter-spacing:1px;
+    padding:5px 13px;border-radius:999px;margin-bottom:12px;
+  }
+  .modal-card h3{margin:0 0 10px;font-size:23px;font-weight:900;letter-spacing:.5px}
+  .modal-goal{
+    margin:0 0 16px;font-size:14px;line-height:1.7;color:var(--ink2);font-weight:600;
+    background:#fbf8ff;border-radius:16px;padding:13px 14px;text-align:left;
+  }
+  .modal-list{
+    list-style:none;padding:0;margin:0 0 18px;text-align:left;
+    font-size:13px;color:var(--ink2);font-weight:600;line-height:1.9;
+  }
+  .modal-list li{padding-left:20px;position:relative}
+  .modal-list li::before{content:"·";position:absolute;left:8px;font-weight:900;color:#ffb05e}
+
+  /* ---------- result ---------- */
+  #scResult{justify-content:center;align-items:center;text-align:center;overflow:hidden}
+  .result-wrap{position:relative;z-index:2;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center}
+  .result-mascot{width:104px;margin-bottom:6px;animation:bob 3.2s ease-in-out infinite}
+  .stars-big{display:flex;gap:6px;justify-content:center;margin:4px 0 10px}
+  .star-big{font-size:clamp(44px,13vw,58px);line-height:1;color:#e6e0f2;transition:color .3s}
+  .star-big.on{
+    color:#ffc531;
+    text-shadow:0 5px 0 #e2a300,0 0 26px rgba(255,197,49,.55);
+    animation:starPop .55s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes starPop{0%{transform:scale(.3) rotate(-25deg);opacity:0}70%{transform:scale(1.18) rotate(6deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+  .result-title{font-size:clamp(26px,7vw,32px);font-weight:900;margin:4px 0 8px;letter-spacing:1px}
+  .result-msg{font-size:14px;color:var(--ink2);font-weight:600;line-height:1.7;margin:0 0 20px;max-width:300px}
+  .unlock-note{display:inline-block;margin-top:4px;color:#ff8a3d;font-weight:900}
+  .result-stats{
+    display:flex;width:100%;
+    background:#fff;border:3px solid #fff;border-radius:24px;
+    box-shadow:var(--shadow);padding:14px 6px;margin-bottom:22px;
+  }
+  .result-stats>div{flex:1;display:flex;flex-direction:column;gap:4px}
+  .result-stats>div+div{border-left:2px dashed #efeaf8}
+  .result-stats span{font-size:21px;font-weight:900;color:var(--ink)}
+  .result-stats small{font-size:11px;color:var(--muted);font-weight:700}
+  .result-actions{display:flex;gap:12px;width:100%}
+  .result-actions .btn{flex:1;font-size:16px;padding:15px 10px}
+  #btnBackMap{margin-top:6px}
+  #confetti{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .cf{position:absolute;width:9px;height:14px;border-radius:3px;animation:fall linear forwards}
+  @keyframes fall{
+    0%{transform:translateY(-30px) rotate(0);opacity:1}
+    100%{transform:translateY(110vh) rotate(560deg);opacity:.75}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <button class="sound-toggle" id="soundToggle" aria-label="声音开关">🔊</button>
+
+  <!-- ================= HOME ================= -->
+  <section class="screen show" id="scHome">
+    <div class="deco d1">＋</div>
+    <div class="deco d2">−</div>
+    <div class="deco d3">×</div>
+    <div class="deco d4">÷</div>
+
+    <div class="home-top">
+      <div class="logo-sm">一年级 · 数学</div>
+      <div class="pill" id="homeStars">⭐ 0</div>
+    </div>
+
+    <div class="home-hero">
+      <div class="mascot-wrap" data-mascot></div>
+      <h1 class="hero-title">数学闯关<br><em>小勇士</em></h1>
+      <p class="hero-sub">加减乘除，一关一关慢慢来</p>
+
+      <div class="home-actions">
+        <button class="btn primary big" id="btnPlay">🚀 开始闯关</button>
+        <button class="btn soft" id="btnReviewHome">📚 复习巩固</button>
+      </div>
+
+      <div class="home-progress">
+        <div class="hp-row"><span>已通关</span><strong id="hpLevels">0 / 13</strong></div>
+        <div class="hp-bar"><i id="hpBar"></i></div>
+        <div class="hp-note" id="hpNote">从第 1 关开始你的冒险吧！</div>
+      </div>
+    </div>
+
+    <div class="footer-note">题目按一年级认知顺序设计 · 无广告 · 进度自动保存</div>
+  </section>
+
+  <!-- ================= MAP ================= -->
+  <section class="screen" id="scMap">
+    <div class="bar">
+      <button class="icon-btn" id="btnMapBack" aria-label="返回">←</button>
+      <div class="bar-title">闯关地图</div>
+      <div class="pill">⭐ <span id="mapStars">0</span></div>
+    </div>
+    <div class="map-intro">一共 13 关，按顺序解锁。每关都能重玩，星星取最好成绩。</div>
+    <div class="level-grid" id="levelGrid"></div>
+    <button class="review-banner" id="btnReviewMap">
+      <span class="rb-icon">🎈</span>
+      <span class="rb-text">
+        <b>复习小站</b>
+        <small id="reviewHint">把学过的关卡随机再练一遍</small>
+      </span>
+      <span class="rb-go">去复习 →</span>
+    </button>
+    <div class="map-foot">
+      <button class="link-btn" id="btnReset">重置学习进度</button>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section class="screen" id="scGame">
+    <div class="bar game-bar">
+      <button class="icon-btn" id="btnQuit" aria-label="退出关卡">←</button>
+      <div class="bar-title" id="gameTitle">第 1 关</div>
+      <div class="score-pill">✨ <span id="gameScore">0</span></div>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="play-area">
+      <div class="q-card">
+        <div class="q-tag" id="qTag">加法</div>
+        <div class="q-text" id="qText">3 + 4 = ?</div>
+        <div class="q-sub" id="qSub"></div>
+      </div>
+      <div class="options" id="options"></div>
+      <div class="game-foot">💡 答错也没关系，可以再试一次</div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="screen" id="scResult">
+    <div id="confetti"></div>
+    <div class="result-wrap">
+      <div class="result-mascot" data-mascot></div>
+      <div class="stars-big" id="resultStars">
+        <span class="star-big">★</span><span class="star-big">★</span><span class="star-big">★</span>
+      </div>
+      <h2 class="result-title" id="resultTitle">通关啦！</h2>
+      <p class="result-msg" id="resultMsg"></p>
+      <div class="result-stats">
+        <div><span id="rsScore">0</span><small>本关得分</small></div>
+        <div><span id="rsAcc">0%</span><small>一次答对</small></div>
+        <div><span id="rsStars">0</span><small>获得星星</small></div>
+      </div>
+      <div class="result-actions">
+        <button class="btn soft" id="btnAgain">再玩一次</button>
+        <button class="btn primary" id="btnNext">下一关 →</button>
+      </div>
+      <button class="link-btn" id="btnBackMap">返回闯关地图</button>
+    </div>
+  </section>
+
+  <!-- ================= SHEET / TOAST / MODAL ================= -->
+  <div class="sheet" id="sheet">
+    <div class="sheet-head"><span id="sheetEmoji">💡</span><b id="sheetTitle">再想一想</b></div>
+    <p id="sheetMsg"></p>
+    <button class="btn primary" id="sheetBtn">再试一次</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal" id="modal">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <template id="mascotTpl">
+    <svg viewBox="0 0 200 200" class="mascot-svg" aria-hidden="true">
+      <ellipse cx="100" cy="188" rx="46" ry="8" fill="#3a3355" opacity=".08"/>
+      <path d="M42 74 L30 26 Q28 20 34 22 L82 46 Z" fill="#F79A4D"/>
+      <path d="M42 74 L34 33 L72 50 Z" fill="#FFC58F"/>
+      <path d="M158 74 L170 26 Q172 20 166 22 L118 46 Z" fill="#F79A4D"/>
+      <path d="M158 74 L166 33 L128 50 Z" fill="#FFC58F"/>
+      <circle cx="100" cy="102" r="66" fill="#FFAE63"/>
+      <ellipse cx="100" cy="120" rx="44" ry="34" fill="#FFF4E3"/>
+      <circle cx="78" cy="92" r="8.5" fill="#3a3355"/>
+      <circle cx="122" cy="92" r="8.5" fill="#3a3355"/>
+      <circle cx="81" cy="89" r="3" fill="#fff"/>
+      <circle cx="125" cy="89" r="3" fill="#fff"/>
+      <circle cx="60" cy="114" r="10" fill="#FF9BB0" opacity=".5"/>
+      <circle cx="140" cy="114" r="10" fill="#FF9BB0" opacity=".5"/>
+      <ellipse cx="100" cy="110" rx="7" ry="5" fill="#3a3355"/>
+      <path d="M100 116 q -9 11 -17 2" fill="none" stroke="#3a3355" stroke-width="4" stroke-linecap="round"/>
+      <path d="M100 116 q 9 11 17 2" fill="none" stroke="#3a3355" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </template>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ===================== 基础工具 ===================== */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+  const plainLen = html => html.replace(/<[^>]+>/g, '').length;
+
+  /* ===================== 进度存储 ===================== */
+  const SAVE_KEY = 'mathquest_g1_v1';
+  const DEFAULT_SAVE = { v: 1, unlocked: 1, stars: {}, score: 0, sound: true, plays: 0, reviewBest: 0, recentKeys: [] };
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_SAVE, { stars: {}, recentKeys: [] });
+      const s = JSON.parse(raw);
+      return Object.assign({}, DEFAULT_SAVE, s, {
+        stars: s.stars || {},
+        recentKeys: Array.isArray(s.recentKeys) ? s.recentKeys : []
+      });
+    } catch (e) {
+      return Object.assign({}, DEFAULT_SAVE, { stars: {}, recentKeys: [] });
+    }
+  }
+  let save = loadSave();
+  function persist() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+  }
+  const totalStars = () => Object.values(save.stars).reduce((a, b) => a + (b || 0), 0);
+  const doneLevels = () => Object.keys(save.stars).filter(k => (save.stars[k] || 0) > 0).length;
+
+  /* ===================== 声音 ===================== */
+  let actx = null;
+  function audio() {
+    if (!save.sound) return null;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur, type, vol, delay) {
+    const c = audio();
+    if (!c) return;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    o.connect(g); g.connect(c.destination);
+    const t = c.currentTime + (delay || 0);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol || 0.1, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sfx(kind) {
+    if (kind === 'correct') { tone(680, .13, 'triangle', .13, 0); tone(900, .14, 'triangle', .13, .09); tone(1180, .18, 'triangle', .11, .18); }
+    else if (kind === 'soft') { tone(540, .12, 'sine', .1, 0); tone(700, .14, 'sine', .1, .09); }
+    else if (kind === 'wrong') { tone(300, .17, 'sine', .09, 0); tone(210, .22, 'sine', .07, .1); }
+    else if (kind === 'win') { [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, 'triangle', .12, i * .11)); }
+    else if (kind === 'tap') { tone(620, .06, 'sine', .06, 0); }
+  }
+
+  /* ===================== 出题工具 ===================== */
+  function buildNumOptions(answer, extra) {
+    const set = new Set([answer]);
+    const put = v => { if (Number.isInteger(v) && v >= 0 && v <= 30) set.add(v); };
+    shuffle((extra || []).slice()).forEach(v => { if (set.size < 4) put(v); });
+    shuffle([1, -1, 2, -2, 3, -3]).forEach(o => { if (set.size < 4) put(answer + o); });
+    let k = 4;
+    while (set.size < 4 && k < 40) { put(answer + k); put(answer - k); k++; }
+    return shuffle([...set]);
+  }
+
+  function mkNum(cfg) {
+    const opts = buildNumOptions(cfg.answer, cfg.extra);
+    return {
+      text: cfg.text,
+      answer: String(cfg.answer),
+      choices: opts.map(n => ({ label: String(n), value: String(n) })),
+      hint: cfg.hint,
+      solution: cfg.solution || cfg.hint,
+      key: cfg.key,
+      tag: cfg.tag,
+      sub: cfg.sub || ''
+    };
+  }
+
+  function mkCmp(cfg) {
+    return {
+      text: cfg.text,
+      answer: cfg.answer,
+      choices: [{ label: '>', value: '>' }, { label: '=', value: '=' }, { label: '<', value: '<' }],
+      hint: cfg.hint,
+      solution: cfg.solution || cfg.hint,
+      key: cfg.key,
+      tag: '比大小',
+      sub: ''
+    };
+  }
+
+  const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  function cnNum(n) {
+    if (n < 10) return CN[n];
+    if (n === 10) return '十';
+    if (n < 20) return '十' + CN[n - 10];
+    const t = Math.floor(n / 10), u = n % 10;
+    return CN[t] + '十' + (u ? CN[u] : '');
+  }
+  function productPhrase(n) {
+    if (n < 10) return '得' + CN[n];
+    if (n === 10) return '一十';
+    return cnNum(n);
+  }
+
+  function countUpHint(a, b) {
+    const seq = [];
+    for (let i = 1; i <= b; i++) seq.push(a + i);
+    return '从 ' + a + ' 开始，接着往后数 ' + b + ' 个数：' + seq.join('、') + '，所以 ' + a + ' + ' + b + ' = ' + (a + b) + '。';
+  }
+  function countDownHint(a, b) {
+    const seq = [];
+    for (let i = 1; i <= b; i++) seq.push(a - i);
+    return '从 ' + a + ' 往前数 ' + b + ' 个数：' + seq.join('、') + '，所以 ' + a + ' − ' + b + ' = ' + (a - b) + '。也可以想：' + b + ' + ' + (a - b) + ' = ' + a + '。';
+  }
+
+  /* ===================== 各关卡出题器 ===================== */
+  function genAdd10() {
+    const a = rnd(1, 9);
+    const b = rnd(1, 10 - a);
+    const flip = Math.random() < 0.4;
+    const x = flip ? b : a, y = flip ? a : b;
+    return mkNum({
+      text: x + ' + ' + y + ' = ?',
+      answer: x + y,
+      hint: '从 ' + x + ' 开始，接着往后数 ' + y + ' 个数，数到几，答案就是几。',
+      solution: countUpHint(x, y),
+      key: 'a10:' + x + '+' + y,
+      tag: '10以内加法',
+      extra: [x, y, x + y + 2]
+    });
+  }
+
+  function genSub10() {
+    const a = rnd(3, 10);
+    const b = rnd(1, a - 1);
+    return mkNum({
+      text: a + ' − ' + b + ' = ?',
+      answer: a - b,
+      hint: '从 ' + a + ' 往前数 ' + b + ' 个数；也可以想：' + b + ' + 几 = ' + a + '？',
+      solution: countDownHint(a, b),
+      key: 's10:' + a + '-' + b,
+      tag: '10以内减法',
+      extra: [a + b, a - b + 1]
+    });
+  }
+
+  function genMix10() {
+    return Math.random() < 0.5 ? genAdd10() : genSub10();
+  }
+
+  function genAddNoCarry() {
+    const ua = rnd(1, 8);
+    const a = 10 + ua;
+    const b = rnd(1, 9 - ua);
+    const flip = Math.random() < 0.25;
+    const x = flip ? b : a, y = flip ? a : b;
+    return mkNum({
+      text: x + ' + ' + y + ' = ?',
+      answer: a + b,
+      hint: '个位加个位：' + ua + ' + ' + b + ' 是多少？十位上的 1 不变。',
+      solution: '个位：' + ua + ' + ' + b + ' = ' + (ua + b) + '，十位上的 1 不变，所以 ' + a + ' + ' + b + ' = ' + (a + b) + '。',
+      key: 'anc:' + a + '+' + b,
+      tag: '不进位加法',
+      extra: [a + b + 10, a + b - 1]
+    });
+  }
+
+  function genSubNoBorrow() {
+    if (Math.random() < 0.2) {
+      const a = rnd(11, 19);
+      return mkNum({
+        text: a + ' − 10 = ?',
+        answer: a - 10,
+        hint: '减去 10，就是去掉十位上的 1，个位上的数不变。',
+        solution: '十位上的 1 去掉，剩下个位上的 ' + (a - 10) + '，所以 ' + a + ' − 10 = ' + (a - 10) + '。',
+        key: 'snb10:' + a,
+        tag: '不退位减法'
+      });
+    }
+    const ua = rnd(2, 9);
+    const a = 10 + ua;
+    const b = rnd(1, ua);
+    return mkNum({
+      text: a + ' − ' + b + ' = ?',
+      answer: a - b,
+      hint: '先算个位：' + ua + ' − ' + b + ' 是多少？十位上的 1 不变。',
+      solution: '个位：' + ua + ' − ' + b + ' = ' + (ua - b) + '，十位上的 1 不变，所以 ' + a + ' − ' + b + ' = ' + (a - b) + '。',
+      key: 'snb:' + a + '-' + b,
+      tag: '不退位减法',
+      extra: [a + b, a - b + 10]
+    });
+  }
+
+  function genCarryAdd() {
+    let a, b;
+    do { a = rnd(2, 9); b = rnd(2, 9); } while (a + b <= 10 || a + b > 18);
+    const need = 10 - a, rest = b - need;
+    return mkNum({
+      text: a + ' + ' + b + ' = ?',
+      answer: a + b,
+      hint: '凑十法：把 ' + b + ' 分成 ' + need + ' 和 ' + rest + '，先算 ' + a + ' + ' + need + ' = 10，再加上 ' + rest + '。',
+      solution: '把 ' + b + ' 分成 ' + need + ' 和 ' + rest + '：' + a + ' + ' + need + ' = 10，10 + ' + rest + ' = ' + (a + b) + '。',
+      key: 'carry:' + a + '+' + b,
+      tag: '进位加法',
+      extra: [a + b - 10, a + b + 1]
+    });
+  }
+
+  function genBorrowSub() {
+    const a = rnd(11, 18);
+    const ua = a - 10;
+    const b = rnd(ua + 1, 9);
+    return mkNum({
+      text: a + ' − ' + b + ' = ?',
+      answer: a - b,
+      hint: '破十法：把 ' + a + ' 分成 10 和 ' + ua + '，先算 10 − ' + b + '，再加上 ' + ua + '。',
+      solution: '把 ' + a + ' 分成 10 和 ' + ua + '：10 − ' + b + ' = ' + (10 - b) + '，' + (10 - b) + ' + ' + ua + ' = ' + (a - b) + '。',
+      key: 'borrow:' + a + '-' + b,
+      tag: '退位减法',
+      extra: [a - b + 10, Math.abs(a - b - 1)]
+    });
+  }
+
+  function genChain() {
+    for (let t = 0; t < 40; t++) {
+      if (Math.random() < 0.5) {
+        const a = rnd(3, 9);
+        const b = rnd(1, 8);
+        if (a + b > 15) continue;
+        const c = rnd(1, a + b);
+        return mkNum({
+          text: a + ' + ' + b + ' − ' + c + ' = ?',
+          answer: a + b - c,
+          hint: '一步一步算：先算 ' + a + ' + ' + b + '，再减去 ' + c + '。',
+          solution: '先算 ' + a + ' + ' + b + ' = ' + (a + b) + '，再算 ' + (a + b) + ' − ' + c + ' = ' + (a + b - c) + '。',
+          key: 'ch1:' + a + ',' + b + ',' + c,
+          tag: '连加连减'
+        });
+      } else {
+        const a = rnd(9, 18);
+        const b = rnd(1, a - 2);
+        const rest = a - b;
+        if (rest > 18) continue;
+        const c = rnd(1, 20 - rest);
+        return mkNum({
+          text: a + ' − ' + b + ' + ' + c + ' = ?',
+          answer: rest + c,
+          hint: '一步一步算：先算 ' + a + ' − ' + b + '，再加上 ' + c + '。',
+          solution: '先算 ' + a + ' − ' + b + ' = ' + rest + '，再算 ' + rest + ' + ' + c + ' = ' + (rest + c) + '。',
+          key: 'ch2:' + a + ',' + b + ',' + c,
+          tag: '加减混合'
+        });
+      }
+    }
+    return genAdd10();
+  }
+
+  function makeExpr() {
+    if (Math.random() < 0.55) {
+      const a = rnd(2, 9);
+      const b = rnd(1, 10 - a);
+      return { s: a + ' + ' + b, v: a + b };
+    }
+    const a = rnd(6, 18);
+    const b = rnd(1, a - 1);
+    return { s: a + ' − ' + b, v: a - b };
+  }
+
+  function genCompare() {
+    const e1 = makeExpr();
+    let e2 = makeExpr();
+    let g = 0;
+    while (e2.s === e1.s && g < 20) { e2 = makeExpr(); g++; }
+    if (Math.random() < 0.22) {
+      let found = null;
+      for (let t = 0; t < 80; t++) {
+        const cand = makeExpr();
+        if (cand.s !== e1.s && cand.v === e1.v) { found = cand; break; }
+      }
+      if (found) e2 = found;
+    }
+    const ans = e1.v > e2.v ? '>' : (e1.v < e2.v ? '<' : '=');
+    const word = ans === '>' ? '左边大，填 >' : (ans === '<' ? '右边大，填 <' : '两边一样大，填 =');
+    return mkCmp({
+      text: e1.s + ' <span class="cmp-hole">○</span> ' + e2.s,
+      answer: ans,
+      hint: '先分别算一算两边各是多少，再比较大小。',
+      solution: '先算一算：' + e1.s + ' = ' + e1.v + '，' + e2.s + ' = ' + e2.v + '。' + word + '。',
+      key: 'cmp:' + e1.s + '|' + e2.s
+    });
+  }
+
+  function genFill() {
+    if (Math.random() < 0.5) {
+      const sum = rnd(6, 18);
+      const a = rnd(2, sum - 2);
+      const b = sum - a;
+      return mkNum({
+        text: a + ' + <span class="blank">?</span> = ' + sum,
+        answer: b,
+        hint: '想：' + a + ' 再添上几就是 ' + sum + '？',
+        solution: '因为 ' + a + ' + ' + b + ' = ' + sum + '，所以空格里填 ' + b + '。',
+        key: 'fill1:' + a + '_' + sum,
+        tag: '填一填',
+        sub: '想一想，空格里填几？'
+      });
+    }
+    const a = rnd(8, 18);
+    const b = rnd(2, 9);
+    if (a - b < 1) return genFill();
+    const res = a - b;
+    return mkNum({
+      text: '<span class="blank">?</span> − ' + b + ' = ' + res,
+      answer: a,
+      hint: '想：哪个数减去 ' + b + ' 还剩 ' + res + '？',
+      solution: '因为 ' + a + ' − ' + b + ' = ' + res + '，所以空格里填 ' + a + '。',
+      key: 'fill2:' + a + '_' + b,
+      tag: '填一填',
+      sub: '被减数是多少呢？'
+    });
+  }
+
+  function genCompareOrFill() {
+    return Math.random() < 0.58 ? genCompare() : genFill();
+  }
+
+  function genMulIntro() {
+    const base = rnd(2, 5);
+    const times = rnd(2, 4);
+    const parts = [];
+    for (let i = 0; i < times; i++) parts.push(base);
+    const r = Math.random();
+    if (r < 0.42) {
+      return mkNum({
+        text: parts.join(' + ') + ' = ?',
+        answer: base * times,
+        hint: '数一数：这里有几个 ' + base + ' 相加？',
+        solution: '这里有 ' + times + ' 个 ' + base + ' 相加，也就是 ' + base + ' × ' + times + ' = ' + (base * times) + '。',
+        key: 'mi1:' + base + 'x' + times,
+        tag: '乘法启蒙',
+        sub: times + ' 个 ' + base + ' 相加'
+      });
+    }
+    if (r < 0.74) {
+      return mkNum({
+        text: times + ' 个 ' + base + ' 相加是多少？',
+        answer: base * times,
+        hint: '把 ' + times + ' 个 ' + base + ' 一个一个加起来试试。',
+        solution: '把 ' + times + ' 个 ' + base + ' 加起来：' + parts.join(' + ') + ' = ' + (base * times) + '。写成乘法就是 ' + base + ' × ' + times + '。',
+        key: 'mi2:' + base + 'x' + times,
+        tag: '乘法启蒙'
+      });
+    }
+    return mkNum({
+      text: parts.join(' + ') + ' 可以写成 ' + base + ' × <span class="blank">?</span>',
+      answer: times,
+      hint: '数一数：有几个 ' + base + ' 相加？乘法里就写几。',
+      solution: '一共有 ' + times + ' 个 ' + base + ' 相加，所以写成 ' + base + ' × ' + times + '。',
+      key: 'mi3:' + base + 'x' + times,
+      tag: '乘法启蒙',
+      sub: '乘法算式里的另一个数填几？'
+    });
+  }
+
+  function genTableMul() {
+    const a = rnd(2, 5);
+    const b = rnd(1, 5);
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    const p = a * b;
+    return mkNum({
+      text: a + ' × ' + b + ' = ?',
+      answer: p,
+      hint: '用加法想：把 ' + a + ' 个 ' + b + ' 加起来。',
+      solution: '口诀：' + CN[lo] + CN[hi] + productPhrase(p) + '。所以 ' + a + ' × ' + b + ' = ' + p + '。',
+      key: 'mul:' + a + 'x' + b,
+      tag: '乘法口诀',
+      extra: [a + b, p + a]
+    });
+  }
+
+  function genDivIntro() {
+    let d, q, n, guard = 0;
+    do { d = rnd(2, 5); q = rnd(2, 5); n = d * q; guard++; } while (n > 20 && guard < 60);
+    const r = Math.random();
+    if (r < 0.4) {
+      return mkNum({
+        text: n + ' ÷ ' + d + ' = ?',
+        answer: q,
+        hint: '想乘法：' + d + ' × 几 = ' + n + '？',
+        solution: '因为 ' + d + ' × ' + q + ' = ' + n + '，所以 ' + n + ' ÷ ' + d + ' = ' + q + '。',
+        key: 'div1:' + n + '/' + d,
+        tag: '除法'
+      });
+    }
+    if (r < 0.74) {
+      return mkNum({
+        text: '把 ' + n + ' 个 🍎 平均分成 ' + d + ' 份，每份有几个？',
+        answer: q,
+        hint: '平均分就是每份一样多。想：' + d + ' × 几 = ' + n + '？',
+        solution: '因为 ' + d + ' × ' + q + ' = ' + n + '，所以每份 ' + q + ' 个。',
+        key: 'div2:' + n + '/' + d,
+        tag: '平均分',
+        sub: '想一想：几个 ' + d + ' 相加是 ' + n + '？'
+      });
+    }
+    return mkNum({
+      text: n + ' 个 🍎，每 ' + q + ' 个装一盘，可以装几盘？',
+      answer: d,
+      hint: '看 ' + n + ' 里面有几个 ' + q + '。',
+      solution: '因为 ' + q + ' × ' + d + ' = ' + n + '，所以能装 ' + d + ' 盘。',
+      key: 'div3:' + n + '/' + q,
+      tag: '平均分',
+      sub: '想一想：' + n + ' 里面有几个 ' + q + '？'
+    });
+  }
+
+  function genMixed() {
+    const pool = [genAdd10, genSub10, genAddNoCarry, genSubNoBorrow, genCarryAdd, genBorrowSub, genChain, genCompareOrFill, genMulIntro, genTableMul, genDivIntro];
+    return pick(pool)();
+  }
+
+  /* ===================== 难度与规则配置（只改这一块即可整体调难度） ===================== */
+  const RULES = {
+    extraPerLevel: 0,   // 每关额外题数：改成 2，每关就多 2 题
+    reviewCount: 8,     // 复习小站的题量
+    scoreFirstTry: 10,  // 一次答对得分
+    scoreRetry: 5,      // 重试后答对得分
+    retryChances: 1,    // 答错后允许再试几次（1 = 错一次还能再答一次；0 = 错一次直接看答案）
+    starsForThree: 0,   // 拿 3 星允许的错题数
+    starsForTwo: 2      // 拿 2 星允许的错题数，超过就是 1 星
+  };
+  const levelCount = lv => lv.count + RULES.extraPerLevel;
+
+  /* ===================== 关卡表 ===================== */
+  const LEVELS = [
+    { id: 1, name: '10以内加法', goal: '用“接着往后数”的方法，算对 10 以内的加法。', accent: '#ff9f43', count: 5, gen: genAdd10 },
+    { id: 2, name: '10以内减法', goal: '用“倒着数”和“想加法”的方法，算对 10 以内的减法。', accent: '#f0738a', count: 5, gen: genSub10 },
+    { id: 3, name: '10以内加减混合', goal: '看清符号，加号和减号不要弄错哦。', accent: '#b07bd8', count: 6, gen: genMix10 },
+    { id: 4, name: '20以内不进位加法', goal: '个位加个位，十位上的 1 不变。', accent: '#5aa9f0', count: 6, gen: genAddNoCarry },
+    { id: 5, name: '20以内不退位减法', goal: '个位减个位，十位上的 1 不变。', accent: '#3ec9a7', count: 6, gen: genSubNoBorrow },
+    { id: 6, name: '20以内进位加法', goal: '学会“凑十法”，个位满十就向十位进 1。', accent: '#ffa63d', count: 6, gen: genCarryAdd },
+    { id: 7, name: '20以内退位减法', goal: '学会“破十法”，个位不够减就先借十。', accent: '#e2709b', count: 7, gen: genBorrowSub },
+    { id: 8, name: '连加连减', goal: '一步一步算，先算前两个，再算第三个。', accent: '#7aa7f2', count: 7, gen: genChain },
+    { id: 9, name: '比大小 · 填数', goal: '会比较两个算式的大小，也会找出藏起来的数。', accent: '#58c7c2', count: 7, gen: genCompareOrFill },
+    { id: 10, name: '乘法的初步认识', goal: '知道“几个几相加”可以用乘法表示。', accent: '#f2a03d', count: 7, gen: genMulIntro },
+    { id: 11, name: '表内乘法 2~5', goal: '背熟 2~5 的乘法口诀，又快又准。', accent: '#8f7cf0', count: 7, gen: genTableMul },
+    { id: 12, name: '除法的初步认识', goal: '理解“平均分”，用乘法口诀想除法。', accent: '#45bfa0', count: 7, gen: genDivIntro },
+    { id: 13, name: '综合大挑战', goal: '把学过的本领都用上，挑战 8 道题！', accent: '#ff8a5c', count: 8, gen: genMixed }
+  ];
+
+  const PRAISE = ['太棒了！', '真厉害！', '答对啦！', '漂亮！', '你真棒！', '就是它！'];
+
+  /* ===================== 运行状态 ===================== */
+  let run = null;
+  let toastTimer = null;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('show'));
+    const el = $('#' + id);
+    el.classList.add('show');
+    el.scrollTop = 0;
+  }
+
+  function showToast(msg, kind, ms) {
+    const t = $('#toast');
+    t.innerHTML = msg;
+    t.className = 'toast show ' + (kind || '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = 'toast'; }, ms || 1200);
+  }
+  function hideToast() { $('#toast').className = 'toast'; }
+
+  function showSheet(cfg) {
+    $('#sheetEmoji').textContent = cfg.emoji;
+    $('#sheetTitle').textContent = cfg.title;
+    $('#sheetMsg').innerHTML = cfg.msg;
+    const btn = $('#sheetBtn');
+    btn.textContent = cfg.btn;
+    btn.onclick = () => { sfx('tap'); cfg.onBtn(); };
+    $('#sheet').classList.add('show');
+  }
+  function hideSheet() { $('#sheet').classList.remove('show'); }
+
+  function showModal(html) {
+    $('#modalCard').innerHTML = html;
+    $('#modal').classList.add('show');
+  }
+  function closeModal() { $('#modal').classList.remove('show'); }
+
+  /* ===================== 页面渲染 ===================== */
+  function renderHome() {
+    const done = doneLevels();
+    $('#homeStars').textContent = '⭐ ' + totalStars();
+    $('#hpLevels').textContent = done + ' / ' + LEVELS.length;
+    $('#hpBar').style.width = (done / LEVELS.length * 100) + '%';
+    $('#hpNote').textContent =
+      done === 0 ? '从第 1 关开始你的冒险吧！' :
+      done >= LEVELS.length ? '全部通关！你已经是数学小勇士啦 🏆' :
+      '继续加油，下一关在等你！';
+  }
+
+  function renderMap() {
+    const grid = $('#levelGrid');
+    grid.innerHTML = '';
+    LEVELS.forEach(lv => {
+      const unlocked = lv.id <= save.unlocked;
+      const stars = save.stars[lv.id] || 0;
+      const btn = document.createElement('button');
+      btn.className = 'level-card' + (unlocked ? '' : ' locked') + (unlocked && lv.id === save.unlocked && stars === 0 ? ' next' : '');
+      btn.style.setProperty('--accent', lv.accent);
+      btn.disabled = !unlocked;
+      let starHtml = '';
+      for (let i = 0; i < 3; i++) starHtml += '<span class="' + (i < stars ? '' : 'off') + '">★</span>';
+      btn.innerHTML =
+        '<div class="lv-top"><span>第 ' + lv.id + ' 关</span>' +
+        (unlocked ? (stars > 0 ? '<span class="lv-done">✓</span>' : '') : '<span class="lv-lock">🔒</span>') +
+        '</div>' +
+        '<div class="lv-name">' + lv.name + '</div>' +
+        '<div class="lv-stars">' + starHtml + '</div>';
+      btn.addEventListener('click', () => { sfx('tap'); openIntro(lv); });
+      grid.appendChild(btn);
+    });
+    $('#mapStars').textContent = totalStars();
+    const done = doneLevels();
+    const rb = $('#btnReviewMap');
+    if (done < 1) {
+      rb.classList.add('off');
+      $('#reviewHint').textContent = '先通关 1 关，就能来复习啦';
+    } else {
+      rb.classList.remove('off');
+      $('#reviewHint').textContent = '已开放 ' + done + ' 关内容，随机抽 8 题';
+    }
+  }
+
+  /* ===================== 关卡开始 ===================== */
+  function openIntro(lv) {
+    const stars = save.stars[lv.id] || 0;
+    let best = '还没有挑战过哦';
+    if (stars > 0) {
+      best = '最好成绩：' + '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    }
+    showModal(
+      '<div class="modal-badge" style="background:' + lv.accent + '">第 ' + lv.id + ' 关</div>' +
+      '<h3>' + lv.name + '</h3>' +
+      '<p class="modal-goal">🎯 ' + lv.goal + '</p>' +
+      '<ul class="modal-list">' +
+        '<li>一共 ' + levelCount(lv) + ' 道题，答错可以重试</li>' +
+        '<li>一次答对的题越多，得到的星星越多</li>' +
+        '<li>' + best + '</li>' +
+      '</ul>' +
+      '<button class="btn primary wide" id="modalStart">开始挑战</button>'
+    );
+    $('#modalStart').onclick = () => { sfx('tap'); closeModal(); startLevel(lv.id, false); };
+  }
+
+  function reviewPool() {
+    const gens = [];
+    LEVELS.forEach(lv => {
+      if ((save.stars[lv.id] || 0) > 0) gens.push(lv.gen);
+    });
+    if (!gens.length) gens.push(LEVELS[0].gen);
+    return gens;
+  }
+
+  function startLevel(levelId, isReview) {
+    const lv = LEVELS.find(l => l.id === levelId) || LEVELS[0];
+    const gens = isReview ? reviewPool() : [lv.gen];
+    const count = isReview ? RULES.reviewCount : levelCount(lv);
+
+    const qs = [];
+    const used = new Set();
+    const recent = new Set(save.recentKeys || []);
+    let guard = 0;
+
+    while (qs.length < count && guard < 500) {
+      guard++;
+      let chosen = null;
+      for (let t = 0; t < 36; t++) {
+        const cand = pick(gens)();
+        if (used.has(cand.key)) continue;
+        if (recent.has(cand.key) && t < 26) continue;
+        chosen = cand;
+        break;
+      }
+      if (!chosen) continue;
+      used.add(chosen.key);
+      qs.push(chosen);
+    }
+
+    // 防重复：记录最近做过的题目
+    save.recentKeys = (save.recentKeys || []).concat(qs.map(q => q.key)).slice(-90);
+    persist();
+
+    run = {
+      levelId: lv.id,
+      isReview: !!isReview,
+      lv: lv,
+      qs: qs,
+      idx: 0,
+      mistakeQs: 0,
+      firstTry: 0,
+      score: 0,
+      attempts: 0,
+      locked: false,
+      accent: isReview ? '#7aa7f2' : lv.accent
+    };
+
+    $('#gameTitle').textContent = isReview ? '复习小站' : '第 ' + lv.id + ' 关';
+    $('#gameScore').textContent = '0';
+    showScreen('scGame');
+    renderDots();
+    renderQuestion();
+  }
+
+  function renderDots() {
+    const d = $('#dots');
+    d.innerHTML = '';
+    run.qs.forEach((q, i) => {
+      const s = document.createElement('span');
+      s.className = 'dot' + (i < run.idx ? ' done' : (i === run.idx ? ' now' : ''));
+      d.appendChild(s);
+    });
+  }
+  function updateDots() {
+    const dots = $('#dots').children;
+    for (let i = 0; i < dots.length; i++) {
+      dots[i].className = 'dot' + (i < run.idx ? ' done' : (i === run.idx ? ' now' : ''));
+    }
+  }
+  function updateScore() { $('#gameScore').textContent = run.score; }
+
+  function renderQuestion() {
+    const q = run.qs[run.idx];
+    run.attempts = 0;
+    run.locked = false;
+
+    $('#qTag').textContent = q.tag;
+    $('#qTag').style.background = '#fff3e2';
+    $('#qText').innerHTML = q.text;
+    $('#qText').classList.toggle('small', plainLen(q.text) > 16);
+    const sub = $('#qSub');
+    sub.textContent = q.sub || '';
+    sub.style.display = q.sub ? 'block' : 'none';
+
+    const box = $('#options');
+    box.innerHTML = '';
+    box.classList.toggle('three', q.choices.length === 3);
+    q.choices.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = c.label;
+      b.dataset.value = c.value;
+      b.addEventListener('click', () => answer(c, b));
+      box.appendChild(b);
+    });
+
+    updateDots();
+    hideSheet();
+    hideToast();
+  }
+
+  /* ===================== 答题逻辑 ===================== */
+  function answer(choice, btn) {
+    if (!run || run.locked) return;
+    const q = run.qs[run.idx];
+
+    if (String(choice.value) === String(q.answer)) {
+      run.locked = true;
+      btn.classList.add('correct');
+      Array.from($('#options').children).forEach(b => { b.disabled = true; });
+
+      const first = run.attempts === 0;
+      if (first) run.firstTry++;
+      const pts = first ? RULES.scoreFirstTry : RULES.scoreRetry;
+      run.score += pts;
+      updateScore();
+      sfx(first ? 'correct' : 'soft');
+
+      showToast((first ? pick(PRAISE) : '这次对啦！') + ' +' + pts, 'ok');
+      setTimeout(() => {
+        hideToast();
+        nextQuestion();
+      }, first ? 850 : 1000);
+      return;
+    }
+
+    // 答错
+    run.attempts++;
+    btn.classList.add('wrong');
+    btn.disabled = true;
+    sfx('wrong');
+
+    if (run.attempts === 1) run.mistakeQs++;
+
+    if (run.attempts <= RULES.retryChances) {
+      showSheet({
+        emoji: '💡',
+        title: '再想一想',
+        msg: q.hint,
+        btn: '再试一次',
+        onBtn: hideSheet
+      });
+    } else {
+      run.locked = true;
+      Array.from($('#options').children).forEach(b => {
+        b.disabled = true;
+        if (String(b.dataset.value) === String(q.answer)) b.classList.add('correct');
+      });
+      showSheet({
+        emoji: '🌱',
+        title: '没关系，看看答案',
+        msg: q.solution + '<br><b>正确答案是 ' + q.answer + '</b>。记住这个方法，下次就会啦！',
+        btn: '继续',
+        onBtn: () => { hideSheet(); nextQuestion(); }
+      });
+    }
+  }
+
+  function nextQuestion() {
+    run.idx++;
+    if (run.idx >= run.qs.length) { finish(); return; }
+    renderQuestion();
+  }
+
+  /* ===================== 结算 ===================== */
+  function finish() {
+    const total = run.qs.length;
+    const stars = run.mistakeQs <= RULES.starsForThree ? 3 : (run.mistakeQs <= RULES.starsForTwo ? 2 : 1);
+    const acc = Math.round(run.firstTry / total * 100);
+    const prevStars = save.stars[run.levelId] || 0;
+    let newlyUnlocked = false;
+
+    if (!run.isReview) {
+      if (stars > prevStars) save.stars[run.levelId] = stars;
+      else if (prevStars === 0) save.stars[run.levelId] = stars;
+      if (run.levelId === save.unlocked && save.unlocked < LEVELS.length) {
+        save.unlocked = run.levelId + 1;
+        newlyUnlocked = true;
+      }
+    } else {
+      save.reviewBest = Math.max(save.reviewBest || 0, stars);
+    }
+    save.score = (save.score || 0) + run.score;
+    save.plays = (save.plays || 0) + 1;
+    persist();
+
+    renderResult(stars, acc, total, newlyUnlocked);
+  }
+
+  function renderResult(stars, acc, total, newlyUnlocked) {
+    showScreen('scResult');
+    $('#confetti').innerHTML = '';
+
+    const starEls = $('#resultStars').children;
+    for (let i = 0; i < starEls.length; i++) starEls[i].className = 'star-big';
+    Array.from(starEls).slice(0, stars).forEach((el, i) => {
+      setTimeout(() => { el.classList.add('on'); sfx('tap'); }, 260 + i * 240);
+    });
+
+    $('#resultTitle').textContent = run.isReview ?
+      '复习完成！' :
+      (stars === 3 ? '完美通关！' : (stars === 2 ? '顺利通关！' : '通关啦！'));
+
+    let msg;
+    if (run.isReview) {
+      msg = '学过的东西又练了一遍，记得更牢啦！';
+    } else if (stars === 3) {
+      msg = '全部一次答对，你是数学小天才！';
+    } else if (stars === 2) {
+      msg = '做得很棒！再细心一点就能拿满星啦。';
+    } else {
+      msg = '完成就是进步！再玩一次会更熟练哦。';
+    }
+    $('#resultMsg').innerHTML = msg + (newlyUnlocked ? '<br><b class="unlock-note">🎉 新关卡已解锁</b>' : '');
+
+    $('#rsScore').textContent = run.score;
+    $('#rsAcc').textContent = acc + '%';
+    $('#rsStars').textContent = stars + ' 星';
+
+    const hasNext = !run.isReview && run.levelId < LEVELS.length;
+    const nextBtn = $('#btnNext');
+    nextBtn.style.display = hasNext ? 'inline-flex' : 'none';
+    $('#btnAgain').textContent = run.isReview ? '再复习一次' : '再玩一次';
+
+    sfx(stars >= 2 ? 'win' : 'soft');
+    if (stars >= 1) confettiBurst(stars * 10);
+  }
+
+  function confettiBurst(n) {
+    const colors = ['#ffc531', '#ff8a3d', '#5aa9f0', '#3ec9a7', '#e2709b', '#8f7cf0'];
+    const box = $('#confetti');
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i');
+      p.className = 'cf';
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.top = (-Math.random() * 12) + 'px';
+      p.style.background = pick(colors);
+      p.style.animationDuration = (1.4 + Math.random() * 1.1) + 's';
+      p.style.animationDelay = (Math.random() * 0.35) + 's';
+      p.style.width = (6 + Math.random() * 6) + 'px';
+      p.style.height = (10 + Math.random() * 8) + 'px';
+      box.appendChild(p);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 3200);
+  }
+
+  /* ===================== 事件绑定 ===================== */
+  function bind() {
+    // 吉祥物
+    const tpl = $('#mascotTpl');
+    document.querySelectorAll('[data-mascot]').forEach(el => el.appendChild(tpl.content.cloneNode(true)));
+
+    // 声音
+    const st = $('#soundToggle');
+    const syncSound = () => { st.textContent = save.sound ? '🔊' : '🔇'; st.style.opacity = save.sound ? '1' : '.6'; };
+    syncSound();
+    st.onclick = () => {
+      save.sound = !save.sound;
+      persist();
+      syncSound();
+      if (save.sound) sfx('tap');
+    };
+
+    // 主页
+    $('#btnPlay').onclick = () => { sfx('tap'); renderMap(); showScreen('scMap'); };
+    $('#btnReviewHome').onclick = () => {
+      sfx('tap');
+      if (doneLevels() < 1) { showToast('先通关第 1 关，就可以复习啦～', 'tip', 1800); return; }
+      startLevel(1, true);
+    };
+
+    // 地图
+    $('#btnMapBack').onclick = () => { sfx('tap'); renderHome(); showScreen('scHome'); };
+    $('#btnReviewMap').onclick = () => {
+      sfx('tap');
+      if (doneLevels() < 1) { showToast('先通关 1 关，再来复习哦', 'tip', 1800); return; }
+      startLevel(1, true);
+    };
+    $('#btnReset').onclick = () => {
+      showModal(
+        '<div class="modal-badge" style="background:#9c95b8">进度管理</div>' +
+        '<h3>要重新开始吗？</h3>' +
+        '<p class="modal-goal">所有关卡、星星和积分都会被清空，重新从第 1 关开始。</p>' +
+        '<div style="display:flex;gap:10px">' +
+          '<button class="btn soft" id="modalCancel" style="flex:1">不了</button>' +
+          '<button class="btn primary" id="modalOk" style="flex:1">确定重置</button>' +
+        '</div>'
+      );
+      $('#modalCancel').onclick = () => closeModal();
+      $('#modalOk').onclick = () => {
+        save = Object.assign({}, DEFAULT_SAVE, { stars: {}, recentKeys: [] });
+        persist();
+        closeModal();
+        renderHome();
+        renderMap();
+        showScreen('scHome');
+        showToast('进度已重置，从第 1 关重新出发！', 'tip', 1800);
+      };
+    };
+
+    // 游戏
+    $('#btnQuit').onclick = () => {
+      sfx('tap');
+      renderMap();
+      showScreen('scMap');
+    };
+
+    // 结算
+    $('#btnAgain').onclick = () => {
+      sfx('tap');
+      startLevel(run.levelId, run.isReview);
+    };
+    $('#btnNext').onclick = () => {
+      sfx('tap');
+      const nextLv = LEVELS.find(l => l.id === run.levelId + 1);
+      if (nextLv) openIntro(nextLv);
+    };
+    $('#btnBackMap').onclick = () => {
+      sfx('tap');
+      renderMap();
+      showScreen('scMap');
+    };
+
+    // 遮罩关闭
+    $('#modal').addEventListener('click', e => {
+      if (e.target.id === 'modal') closeModal();
+    });
+
+    // 键盘（电脑上可用 1~4 选答案）
+    document.addEventListener('keydown', e => {
+      if (!$('#scGame').classList.contains('show')) return;
+      if (e.key === 'Enter' && $('#sheet').classList.contains('show')) {
+        $('#sheetBtn').click();
+        return;
+      }
+      const idx = ['1', '2', '3', '4'].indexOf(e.key);
+      if (idx >= 0) {
+        const btns = $('#options').children;
+        if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+      }
+    });
+  }
+
+  /* ===================== 启动 ===================== */
+  bind();
+  renderHome();
+  renderMap();
+
+  // 便于调试与自动化检查（不影响游戏）
+  window.MathQuest = {
+    LEVELS: LEVELS,
+    RULES: RULES,
+    getSave: function(){ return save; },
+    getRun: function(){ return run; },
+    version: '1.1.0'
+  };
+})();
+</script>
+</body>
+</html>
